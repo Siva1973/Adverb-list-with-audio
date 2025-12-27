@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>100 Adverbs with Meaning, Image & Audio</title>
+  <style>
+    :root{
+      --bg:#f3f7ff; --card:#ffffff; --text:#1f2937; --muted:#6b7280;
+      --border:#d7e2ff; --btn:#2563eb; --btn2:#0f172a;
+    }
+    *{box-sizing:border-box}
+    body{margin:0; font-family: Arial, sans-serif; background:var(--bg); color:var(--text);}
+    .wrap{max-width:980px; margin:0 auto; padding:14px;}
+    h1{margin:8px 0 2px; text-align:center; font-size:1.6rem}
+    .sub{margin:0 0 12px; text-align:center; color:var(--muted); font-size:.95rem}
+    .controls{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center;
+      background:#fff; border:1px solid var(--border); border-radius:14px; padding:10px;
+      box-shadow:0 2px 10px rgba(0,0,0,.06);
+    }
+    .controls .pill{
+      display:flex; gap:8px; align-items:center; padding:8px 10px; border:1px solid var(--border);
+      border-radius:999px; background:#f8fbff;
+      font-size:.95rem;
+    }
+    select, button{
+      font-size:1rem; border-radius:10px; border:1px solid var(--border); padding:8px 10px;
+      background:#fff;
+    }
+    button{cursor:pointer;}
+    .btn{
+      background:var(--btn); color:#fff; border:1px solid rgba(0,0,0,.05);
+      padding:9px 14px; border-radius:12px;
+    }
+    .btn:disabled{opacity:.5; cursor:not-allowed}
+    .btn2{
+      background:var(--btn2); color:#fff; border:1px solid rgba(0,0,0,.05);
+      padding:9px 14px; border-radius:12px;
+    }
+    .pageInfo{font-weight:700}
+    .grid{
+      margin-top:12px;
+      display:grid;
+      grid-template-columns:repeat(2, 1fr);
+      gap:12px;
+    }
+    @media(max-width:720px){ .grid{grid-template-columns:1fr;} }
+    .card{
+      background:var(--card); border:1px solid var(--border); border-radius:16px; overflow:hidden;
+      box-shadow:0 2px 10px rgba(0,0,0,.06);
+      display:flex; flex-direction:column;
+      min-height: 320px;
+    }
+    .img{
+      width:100%; height:160px; display:block; background:#eaf2ff;
+    }
+    .content{padding:12px}
+    .wordRow{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+    .word{font-size:1.25rem; font-weight:800}
+    .meaning{margin:6px 0 6px; color:#111827}
+    .example{margin:0; color:var(--muted); line-height:1.35}
+    .small{font-size:.86rem; color:var(--muted)}
+    .audioBtn{
+      display:inline-flex; align-items:center; gap:8px;
+      background:#fff; border:1px solid var(--border);
+      padding:8px 10px; border-radius:12px;
+    }
+    .footerNote{
+      margin:12px 0 0; text-align:center; color:var(--muted); font-size:.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>100 Adverbs (Meaning + Image + Example + Audio)</h1>
+    <p class="sub">4 adverbs per page • Click 🔊 to hear pronunciation (uses your browser voice)</p>
+
+    <div class="controls">
+      <button id="prevBtn" class="btn2">⬅ Previous</button>
+
+      <div class="pill">
+        <span class="pageInfo" id="pageInfo">Page 1 / 25</span>
+      </div>
+
+      <button id="nextBtn" class="btn2">Next ➡</button>
+
+      <div class="pill">
+        <span class="small">Go to:</span>
+        <select id="pageSelect" aria-label="Go to page"></select>
+      </div>
+
+      <button id="voiceBtn" class="btn" title="Try to pick a clear English voice">🎙️ Set English Voice</button>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <p class="footerNote">
+      Tip: Host this file on <b>GitHub Pages</b> and embed the URL in Google Sites (Insert → Embed → By URL).
+    </p>
+  </div>
+
+<script>
+/* ---------------------------
+   1) DATA: 100 ADVERBS
+   --------------------------- */
+const items = [
+  // Manner
+  {w:"Quickly", m:"at a fast speed", e:"She ran quickly to catch the bus.", emo:"🏃‍♀️"},
+  {w:"Slowly", m:"at a low speed", e:"He walked slowly in the rain.", emo:"🐢"},
+  {w:"Carefully", m:"with great attention", e:"Please drive carefully.", emo:"🚗"},
+  {w:"Carelessly", m:"without care", e:"He carelessly dropped the glass.", emo:"🥛"},
+  {w:"Loudly", m:"with a loud sound", e:"They laughed loudly.", emo:"🔊"},
+  {w:"Quietly", m:"with little sound", e:"The baby slept quietly.", emo:"🤫"},
+  {w:"Happily", m:"in a happy way", e:"The children played happily.", emo:"😊"},
+  {w:"Sadly", m:"in a sad way", e:"He spoke sadly about the loss.", emo:"😢"},
+  {w:"Angrily", m:"in an angry way", e:"She angrily closed the door.", emo:"😠"},
+  {w:"Gently", m:"in a soft way", e:"Hold the kitten gently.", emo:"🐱"},
+  {w:"Roughly", m:"in a harsh way", e:"He spoke roughly to his friend.", emo:"🧱"},
+  {w:"Politely", m:"with good manners", e:"She politely asked for help.", emo:"🙏"},
+  {w:"Rudely", m:"in an impolite way", e:"He rudely interrupted the teacher.", emo:"🙅"},
+  {w:"Clearly", m:"in a clear manner", e:"Please speak clearly.", emo:"🗣️"},
+  {w:"Quietly", m:"silently / softly", e:"She entered quietly.", emo:"🤫"},
+  {w:"Bravely", m:"in a brave way", e:"He bravely saved the child.", emo:"🦁"},
+  {w:"Easily", m:"without difficulty", e:"She easily solved the puzzle.", emo:"🧩"},
+  {w:"Hard", m:"with great effort", e:"He worked hard for the exam.", emo:"💪"},
+  {w:"Neatly", m:"in a tidy way", e:"Write neatly in your notebook.", emo:"📒"},
+  {w:"Messily", m:"in an untidy way", e:"The kids ate messily.", emo:"🍝"},
+
+  // Frequency
+  {w:"Always", m:"all the time", e:"He always tells the truth.", emo:"♾️"},
+  {w:"Usually", m:"most of the time", e:"I usually wake up at 6.", emo:"⏰"},
+  {w:"Often", m:"many times", e:"She often visits her grandparents.", emo:"👵"},
+  {w:"Frequently", m:"very often", e:"We frequently play together.", emo:"🎮"},
+  {w:"Sometimes", m:"at times", e:"Sometimes it rains in the evening.", emo:"🌧️"},
+  {w:"Occasionally", m:"once in a while", e:"He occasionally eats sweets.", emo:"🍬"},
+  {w:"Rarely", m:"not often", e:"They rarely go to the cinema.", emo:"🎥"},
+  {w:"Seldom", m:"almost never", e:"I seldom watch TV.", emo:"📺"},
+  {w:"Never", m:"not at any time", e:"He never lies.", emo:"🚫"},
+  {w:"Daily", m:"every day", e:"She walks daily.", emo:"📅"},
+  {w:"Weekly", m:"every week", e:"We meet weekly.", emo:"🗓️"},
+  {w:"Monthly", m:"every month", e:"He pays rent monthly.", emo:"🏠"},
+  {w:"Yearly", m:"every year", e:"They travel yearly.", emo:"✈️"},
+  {w:"Again", m:"one more time", e:"Please say it again.", emo:"🔁"},
+  {w:"Regularly", m:"in a regular way", e:"Drink water regularly.", emo:"💧"},
+  {w:"Constantly", m:"continuously", e:"The baby cried constantly.", emo:"👶"},
+  {w:"Ever", m:"at any time", e:"Have you ever been to Delhi?", emo:"❓"},
+  {w:"Sometimes", m:"now and then", e:"Sometimes I read novels.", emo:"📘"},
+  {w:"Often", m:"frequently", e:"He often helps the poor.", emo:"🤲"},
+  {w:"Rarely", m:"hardly ever", e:"She rarely gets angry.", emo:"😌"},
+
+  // Time
+  {w:"Now", m:"at this time", e:"I am busy now.", emo:"⏱️"},
+  {w:"Then", m:"at that time", e:"Back then, we had no phones.", emo:"📵"},
+  {w:"Soon", m:"in a short time", e:"I will call you soon.", emo:"📞"},
+  {w:"Later", m:"after some time", e:"We will meet later.", emo:"⌛"},
+  {w:"Today", m:"on this day", e:"Today we have a test.", emo:"📌"},
+  {w:"Tomorrow", m:"the next day", e:"We will travel tomorrow.", emo:"🌅"},
+  {w:"Yesterday", m:"the day before today", e:"I met him yesterday.", emo:"🕰️"},
+  {w:"Already", m:"before now", e:"I have already finished.", emo:"✅"},
+  {w:"Recently", m:"not long ago", e:"He recently bought a bike.", emo:"🚲"},
+  {w:"Finally", m:"at last", e:"Finally, the rain stopped.", emo:"🌤️"},
+  {w:"Immediately", m:"at once", e:"Come here immediately.", emo:"⚡"},
+  {w:"Early", m:"before the usual time", e:"She arrived early.", emo:"🌄"},
+  {w:"Late", m:"after the usual time", e:"He came late.", emo:"🌙"},
+  {w:"Suddenly", m:"quickly and unexpectedly", e:"Suddenly, the lights went off.", emo:"💡"},
+  {w:"Eventually", m:"in the end", e:"Eventually, they agreed.", emo:"🤝"},
+  {w:"Meanwhile", m:"at the same time", e:"Meanwhile, I prepared tea.", emo:"🍵"},
+  {w:"Just", m:"a moment ago / exactly", e:"I just reached home.", emo:"🏠"},
+  {w:"Still", m:"up to now", e:"She is still waiting.", emo:"⏳"},
+  {w:"Before", m:"earlier than", e:"Wash your hands before eating.", emo:"🧼"},
+  {w:"Afterward", m:"later; after that", e:"Afterward, we played games.", emo:"🎲"},
+
+  // Place
+  {w:"Here", m:"in this place", e:"Come here, please.", emo:"📍"},
+  {w:"There", m:"in that place", e:"Put the bag there.", emo:"🧳"},
+  {w:"Inside", m:"in the inner part", e:"Stay inside during rain.", emo:"🏠"},
+  {w:"Outside", m:"not inside", e:"Children are playing outside.", emo:"🌳"},
+  {w:"Upstairs", m:"on an upper floor", e:"He lives upstairs.", emo:"⬆️"},
+  {w:"Downstairs", m:"on a lower floor", e:"Dinner is downstairs.", emo:"⬇️"},
+  {w:"Nearby", m:"not far away", e:"A hospital is nearby.", emo:"🏥"},
+  {w:"Away", m:"at a distance", e:"He moved away.", emo:"🧭"},
+  {w:"Everywhere", m:"in all places", e:"I looked everywhere for my keys.", emo:"🔍"},
+  {w:"Somewhere", m:"in some place", e:"My book is somewhere in the room.", emo:"📚"},
+  {w:"Nowhere", m:"in no place", e:"The cat is nowhere to be seen.", emo:"🐈"},
+  {w:"Above", m:"at a higher level", e:"The fan is above us.", emo:"🌀"},
+  {w:"Below", m:"at a lower level", e:"The shoes are below the bed.", emo:"👟"},
+  {w:"Forward", m:"toward the front", e:"Move forward slowly.", emo:"➡️"},
+  {w:"Backward", m:"toward the back", e:"Step backward carefully.", emo:"⬅️"},
+  {w:"Down", m:"to a lower place", e:"Sit down here.", emo:"⬇️"},
+  {w:"Up", m:"to a higher place", e:"Look up at the sky.", emo:"⬆️"},
+  {w:"Around", m:"in a circle / nearby", e:"Walk around the park.", emo:"🔄"},
+  {w:"Home", m:"to your house", e:"I went home early.", emo:"🏡"},
+  {w:"Abroad", m:"in another country", e:"He studied abroad.", emo:"🌍"},
+
+  // Degree (how much)
+  {w:"Very", m:"to a great degree", e:"It is very hot today.", emo:"🔥"},
+  {w:"Too", m:"more than enough", e:"This bag is too heavy.", emo:"🎒"},
+  {w:"Enough", m:"as much as needed", e:"We have enough time.", emo:"⏰"},
+  {w:"Almost", m:"nearly", e:"I am almost ready.", emo:"✅"},
+  {w:"Quite", m:"fairly / very", e:"The movie was quite good.", emo:"🎬"},
+  {w:"Really", m:"in truth / very", e:"I really like this song.", emo:"🎵"},
+  {w:"So", m:"to such a degree", e:"She was so tired.", emo:"😴"},
+  {w:"Rather", m:"to some degree", e:"It is rather cold today.", emo:"❄️"},
+  {w:"Barely", m:"only just", e:"He barely passed the test.", emo:"📝"},
+  {w:"Completely", m:"totally", e:"The bottle is completely full.", emo:"🫙"},
+  {w:"Partly", m:"not completely", e:"The sky is partly cloudy.", emo:"⛅"},
+  {w:"Mostly", m:"mainly", e:"He mostly eats fruits.", emo:"🍎"},
+  {w:"Totally", m:"entirely", e:"I totally agree.", emo:"👍"},
+  {w:"Absolutely", m:"completely; surely", e:"You are absolutely right.", emo:"💯"},
+  {w:"Extremely", m:"very much", e:"It is extremely important.", emo:"⭐"},
+  {w:"Slightly", m:"a little", e:"I am slightly late.", emo:"⌛"},
+  {w:"Nearly", m:"almost", e:"We nearly missed the train.", emo:"🚆"},
+  {w:"Just", m:"only / exactly", e:"He just needs one chance.", emo:"1️⃣"},
+  {w:"Exactly", m:"precisely", e:"Write exactly what I say.", emo:"🎯"},
+  {w:"Hardly", m:"almost not", e:"I hardly know him.", emo:"🤏"}
+];
+
+/* ---------------------------
+   2) IMAGE: SVG (ALWAYS WORKS)
+   --------------------------- */
+function svgDataUrl(word, emoji){
+  const bg1 = "#eaf2ff", bg2="#ffffff", stroke="#cfe0ff";
+  const safeWord = escapeHtml(word);
+  const svg = `
+  <svg xmlns="http://www.w3.org/2000/svg" width="800" height="420">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="${bg1}"/>
+        <stop offset="1" stop-color="${bg2}"/>
+      </linearGradient>
+    </defs>
+    <rect x="0" y="0" width="800" height="420" rx="28" fill="url(#g)"/>
+    <rect x="26" y="26" width="748" height="368" rx="22" fill="#ffffff" stroke="${stroke}" stroke-width="6"/>
+    <text x="400" y="190" text-anchor="middle" font-size="120" font-family="Arial">${emoji}</text>
+    <text x="400" y="290" text-anchor="middle" font-size="64" font-weight="800" fill="#0f172a" font-family="Arial">${safeWord}</text>
+    <text x="400" y="340" text-anchor="middle" font-size="26" fill="#6b7280" font-family="Arial">Learn • Use • Practice</text>
+  </svg>`;
+  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg.trim());
+}
+
+/* ---------------------------
+   3) PAGINATION (4 per page)
+   --------------------------- */
+const perPage = 4;
+const totalPages = Math.ceil(items.length / perPage);
+let currentPage = 1;
+
+const grid = document.getElementById("grid");
+const pageInfo = document.getElementById("pageInfo");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+const pageSelect = document.getElementById("pageSelect");
+const voiceBtn = document.getElementById("voiceBtn");
+
+for(let p=1; p<=totalPages; p++){
+  const opt = document.createElement("option");
+  opt.value = p;
+  opt.textContent = `Page ${p}`;
+  pageSelect.appendChild(opt);
+}
+
+/* ---------------------------
+   4) AUDIO (Web Speech API)
+   --------------------------- */
+let preferredVoice = null;
+
+function pickEnglishVoice(){
+  const voices = speechSynthesis.getVoices() || [];
+  const english = voices.filter(v => /en/i.test(v.lang));
+  preferredVoice =
+    english.find(v => /female|zira|susan|samantha|google|microsoft/i.test(v.name)) ||
+    english.find(v => /en-US/i.test(v.lang)) ||
+    english[0] ||
+    null;
+
+  if(preferredVoice){
+    alert(`Selected voice: ${preferredVoice.name} (${preferredVoice.lang})`);
+  } else {
+    alert("No English voice found. Audio may not work on this device/browser.");
+  }
+}
+
+function speak(text){
+  if(!("speechSynthesis" in window)){
+    alert("SpeechSynthesis is not supported in this browser.");
+    return;
+  }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US";
+  u.rate = 0.95;
+  u.pitch = 1.0;
+
+  const voices = speechSynthesis.getVoices() || [];
+  if(preferredVoice) u.voice = preferredVoice;
+  else {
+    const en = voices.find(v => /en-US/i.test(v.lang)) || voices.find(v => /en/i.test(v.lang));
+    if(en) u.voice = en;
+  }
+  speechSynthesis.speak(u);
+}
+
+voiceBtn.addEventListener("click", pickEnglishVoice);
+window.speechSynthesis.onvoiceschanged = () => { if(!preferredVoice) pickEnglishVoice(); };
+
+/* ---------------------------
+   5) RENDER
+   --------------------------- */
+function render(){
+  const start = (currentPage - 1) * perPage;
+  const pageItems = items.slice(start, start + perPage);
+
+  grid.innerHTML = "";
+  pageItems.forEach((it) => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const img = document.createElement("img");
+    img.className = "img";
+    img.alt = it.w + " adverb image";
+    img.src = svgDataUrl(it.w, it.emo);
+
+    const content = document.createElement("div");
+    content.className = "content";
+
+    const wordRow = document.createElement("div");
+    wordRow.className = "wordRow";
+
+    const word = document.createElement("div");
+    word.className = "word";
+    word.textContent = it.w;
+
+    const audio = document.createElement("button");
+    audio.className = "audioBtn";
+    audio.innerHTML = "🔊 Audio";
+    audio.title = "Hear pronunciation";
+    audio.addEventListener("click", () => {
+      speak(`${it.w}. ${it.e}`);
+    });
+
+    wordRow.appendChild(word);
+    wordRow.appendChild(audio);
+
+    const meaning = document.createElement("div");
+    meaning.className = "meaning";
+    meaning.innerHTML = `<b>Meaning:</b> ${escapeHtml(it.m)}`;
+
+    const example = document.createElement("p");
+    example.className = "example";
+    example.innerHTML = `<b>Example:</b> ${escapeHtml(it.e)}`;
+
+    content.appendChild(wordRow);
+    content.appendChild(meaning);
+    content.appendChild(example);
+
+    card.appendChild(img);
+    card.appendChild(content);
+    grid.appendChild(card);
+  });
+
+  pageInfo.textContent = `Page ${currentPage} / ${totalPages}`;
+  prevBtn.disabled = currentPage === 1;
+  nextBtn.disabled = currentPage === totalPages;
+  pageSelect.value = String(currentPage);
+  location.hash = `page=${currentPage}`;
+}
+
+prevBtn.addEventListener("click", () => { if(currentPage > 1){ currentPage--; render(); } });
+nextBtn.addEventListener("click", () => { if(currentPage < totalPages){ currentPage++; render(); } });
+pageSelect.addEventListener("change", () => { currentPage = Number(pageSelect.value); render(); });
+
+/* ---------------------------
+   6) HELPERS
+   --------------------------- */
+function escapeHtml(str){
+  return String(str)
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+
+// Load page from hash if available
+(function init(){
+  const m = (location.hash || "").match(/page=(\d+)/);
+  if(m){
+    const p = Number(m[1]);
+    if(p >= 1 && p <= totalPages) currentPage = p;
+  }
+  render();
+})();
+</script>
+</body>
+</html>
